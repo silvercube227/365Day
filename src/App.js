@@ -1,136 +1,131 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { slides } from "./data/slides";
+import Slide from "./components/Slide";
 
-const slides = [
-  {
-    title: "Hi Helene",
-    text: "Happy Anniversary 💕\nLet’s go over our year together 💚",
-    color: "bg-gradient-to-r from-green-400 to-purple-600",
-  },
-  {
-    title: "Your 2025 Wrapped",
-    text: "Celebrating our year together 💚",
-    color: "bg-gradient-to-r from-green-500 to-purple-600",
-  },
-  {
-    title: "#1 Person:",
-    text: "Bennett (always 💕)",
-    color: "bg-gradient-to-r from-purple-500 to-pink-500",
-  },
-  {
-    title: "Most played activity:",
-    text: "Late night calls (128+ hours)",
-    color: "bg-gradient-to-r from-yellow-400 to-pink-500",
-  },
-  {
-    title: "Top memory:",
-    text: "Our trip / favorite moment together ✨",
-    color: "bg-gradient-to-r from-blue-500 to-teal-500",
-  },
-  {
-    title: "Playlist",
-    text: "Click below for your custom playlist 🎶",
-    link: "https://open.spotify.com/playlist/yourplaylistid",
-    color: "bg-gradient-to-r from-pink-600 to-orange-400",
-  },
-  {
-    title: "Thank you",
-    text: "Thank you for still being here. I’m not taking this for granted 💚",
-    color: "bg-gradient-to-r from-gray-700 to-black",
-  },
-];
-
-export default function AnniversaryWrapped() {
+export default function App() {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState('in');
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
 
-  const paginate = (direction) => {
-    setIndex((prev) => {
-      const newIndex = prev + direction;
-      if (newIndex < 0) return slides.length - 1;
-      if (newIndex >= slides.length) return 0;
-      return newIndex;
-    });
+  const paginate = (dir) => {
+    setDirection('out');
+    setTimeout(() => {
+      setIndex((prev) => (prev + dir + slides.length) % slides.length);
+      setDirection('in');
+    }, 200);
+  };
+
+  const handleTouchStart = (e) => {
+    setTouchStart(e.touches[0].clientX);
+  };
+
+  const handleTouchMove = (e) => {
+    setTouchEnd(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStart - touchEnd > 75) {
+      paginate(1);
+    }
+    if (touchStart - touchEnd < -75) {
+      paginate(-1);
+    }
   };
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center text-white overflow-hidden touch-none select-none">
-      <AnimatePresence mode="wait" custom={index}>
-        <motion.div
-          key={index}
-          className={`h-full w-full flex flex-col items-center justify-center text-center p-8 ${slides[index].color}`}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          variants={{
-            hidden: { opacity: 0, x: 100 },
-            visible: {
-              opacity: 1,
-              x: 0,
-              transition: {
-                duration: 0.4,
-                when: "beforeChildren",
-                staggerChildren: 0.5,
-              },
-            },
-            exit: { opacity: 0, x: -100 },
-          }}
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -100) paginate(1);
-            if (info.offset.x > 100) paginate(-1);
-          }}
+    <>
+      <style>{`
+        @keyframes slideIn {
+          from {
+            opacity: 0;
+            transform: translateX(100%);
+          }
+          to {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+        
+        @keyframes slideOut {
+          from {
+            opacity: 1;
+            transform: translateX(0);
+          }
+          to {
+            opacity: 0;
+            transform: translateX(-100%);
+          }
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .animate-fade-in {
+          animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        .animate-fade-in-delay {
+          animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+
+        .animate-fade-in-delay-2 {
+          animation: fadeIn 0.6s ease-out 0.6s both;
+        }
+      `}</style>
+      
+      <div 
+        className="h-screen w-screen flex items-center justify-center text-white overflow-hidden select-none relative"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <Slide slide={slides[index]} direction={direction} />
+        
+        {/* Navigation buttons - hidden on small screens, visible on md+ */}
+        <button
+          onClick={() => paginate(-1)}
+          className="hidden md:block absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white p-3 rounded-full z-20 transition-colors"
+          aria-label="Previous slide"
         >
-          {/* Title */}
-          <motion.h1
-            className="text-4xl font-bold mb-4 whitespace-pre-line"
-            variants={{
-              hidden: { opacity: 0, y: 24 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-            }}
-          >
-            {slides[index].title}
-          </motion.h1>
+          ←
+        </button>
+        <button
+          onClick={() => paginate(1)}
+          className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white p-3 rounded-full z-20 transition-colors"
+          aria-label="Next slide"
+        >
+          →
+        </button>
 
-          {/* Text */}
-          <motion.p
-            className="text-xl mb-6 whitespace-pre-line"
-            variants={{
-              hidden: { opacity: 0, y: 24 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-            }}
-          >
-            {slides[index].text}
-          </motion.p>
-
-          {/* Optional Link */}
-          {slides[index].link && (
-            <motion.a
-              href={slides[index].link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 bg-white text-black rounded-full font-semibold hover:bg-gray-200"
-              variants={{
-                hidden: { opacity: 0, scale: 0.95 },
-                visible: { opacity: 1, scale: 1, transition: { duration: 0.6 } },
+        {/* Slide indicators */}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 sm:gap-2 z-20">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => {
+                setDirection('out');
+                setTimeout(() => {
+                  setIndex(i);
+                  setDirection('in');
+                }, 200);
               }}
-            >
-              Open Playlist
-            </motion.a>
-          )}
-
-          {/* Swipe Hint */}
-          <motion.p
-            className="mt-10 text-sm opacity-80"
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { duration: 0.6 } },
-            }}
-          >
-            ← Swipe →
-          </motion.p>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+              className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all ${
+                i === index ? 'bg-white w-6 sm:w-8' : 'bg-white/50'
+              }`}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@import "@fontsource/montserrat";
+@import "@fontsource/fira-mono";
 body {
-  font-family: "Montserrat", sans-serif;
+  font-family: "Fira Mono", sans-serif;
 }
