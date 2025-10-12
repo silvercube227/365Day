@@ -11,19 +11,27 @@ export default function QuizComponent({ slide }) {
   };
 
   return (
-    <div className="h-full w-full flex items-center justify-center">
-      <div className="w-full max-w-2xl space-y-6 px-4 text-center">
-        {/* image */}
-        <div className="w-full h-48 sm:h-56 md:h-64 lg:h-72 rounded-lg overflow-hidden shadow-2xl mx-auto">
-          <img
-            src={slide.image}
-            alt="Quiz"
-            className="w-full h-full object-cover"
-          />
-        </div>
+    <div className="relative w-full h-full flex items-center justify-center px-4 pb-24 sm:pb-32">
+      {/* The pb-24 adds bottom padding so the answers never overlap navigation/progress bars */}
 
-        {/* options */}
-        <div className="grid grid-cols-1 gap-3 mt-4">
+      <div className="w-full max-w-2xl space-y-6 text-center">
+        {/* Image section (only render if exists) */}
+        {slide.image && (
+          <div className="w-full h-48 sm:h-56 md:h-64 lg:h-72 rounded-lg overflow-hidden shadow-2xl mx-auto">
+            <img
+              src={slide.image}
+              alt="Quiz"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
+        {/* Answer options */}
+        <div
+          className={`grid grid-cols-1 gap-3 mt-4 ${
+            !slide.image ? "mt-0 sm:mt-2" : ""
+          }`}
+        >
           {slide.answers.map((answer, index) => {
             const isSelected = selectedAnswer === index;
             const isCorrect = answer.correct;
@@ -56,7 +64,7 @@ export default function QuizComponent({ slide }) {
           })}
         </div>
 
-        {/* result */}
+        {/* Result message */}
         {showResult && (
           <p className="text-center text-lg sm:text-xl font-semibold mt-4">
             {slide.answers[selectedAnswer].correct
