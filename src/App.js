@@ -63,7 +63,7 @@ export default function App() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <Slide slide={slides[index]} direction={direction} />
+        <Slide key={index} slide={slides[index]} direction={direction} />
 
         {/* Navigation buttons */}
         <button
